@@ -26,7 +26,7 @@ Published to **both** registries so either ecosystem can consume it:
 deno add jsr:@bounded-systems/static-mcp
 
 # Node / npm (its JSR-only deps come from JSR via the npm bridge — see .npmrc)
-npm install @bounded-systems/static-mcp
+npx jsr add @bounded-systems/static-mcp
 ```
 
 > **Why both?** The Bounded Systems libraries (`verbspec`, `verify`, `lone`)

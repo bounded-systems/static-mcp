@@ -241,6 +241,24 @@ deno publish --dry-run --allow-dirty
 npm pack --dry-run
 ```
 
+### Overrides in `deno.json`
+
+`deno.json` has no comments, because the version check reads it as plain JSON.
+Four of its `imports` are there only to override a transitive version (rung 3 of
+[ci-workflows REMEDIATION.md](https://github.com/bounded-systems/ci-workflows/blob/main/REMEDIATION.md)):
+
+| Import | Reached through | Deno was stuck on | Fixes |
+| --- | --- | --- | --- |
+| `brace-expansion` | `minimatch@10.2.5` | 5.0.6 | GHSA-3jxr-9vmj-r5cp (7.7, fixed 5.0.7), GHSA-mh99-v99m-4gvg (7.5, fixed 5.0.8) |
+| `fast-uri` | `ajv` (`^3.0.1`) | 3.1.4 | GHSA-7p8r-x3mc-p8w7 (7.5, fixed 3.1.5) |
+| `hono` | `@modelcontextprotocol/sdk` (`^4.11.4`), `@hono/node-server` (`^4`) | 4.12.32 | GHSA-54fx-42gc-7vw4, GHSA-79qm-7rj5-m7r9, GHSA-8j4g-w8fx-2239, GHSA-f23p-vx2j-j53r (fixed 4.12.34) |
+| `ip-address` | `express-rate-limit`, `socks` | 10.2.0 | GHSA-22jq-vg5j-6vgg (fixed 10.2.1), GHSA-4xrf-jv44-h6hh (fixed 10.2.2), GHSA-mwp4-54f8-5fhr (7.7, fixed 10.3.1) |
+
+The parents' ranges already admit every fixed version, and npm took them from the
+same manifests. Deno did not: `deno outdated --update` moves declared dependencies
+only, so `deno.lock` kept the stale ones. A direct import leaves the resolver no
+room. Remove each one once Deno advances it unaided.
+
 ## Publishing
 
 Published by [`publish.yml`](./.github/workflows/publish.yml) to **JSR** and
